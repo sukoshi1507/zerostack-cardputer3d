@@ -1,0 +1,16 @@
+[package]
+name = "zerostack-cardputer3d"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "A tiny software 3D engine, a model of the M5Stack CardputerZero and reusable demoscene / 4k-intro parts (no dependencies)"
+repository = "https://github.com/sukoshi1507/zerostack-cardputer3d"
+readme = "README.md"
+keywords = ["3d", "demoscene", "software-renderer", "cardputer", "chiptune"]
+categories = ["rendering", "graphics"]
+
+[dependencies]
+
+[profile.release]
+lto = true
+codegen-units = 1
