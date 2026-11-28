@@ -1,9 +1,15 @@
 // SPDX-License-Identifier: MIT
-//! The demoscene parts: a timeline counted in bars, backdrop and copper bars, a wavy scroller's layout, and a
-//! ray-marched fractal. Nothing here needs a font or an asset.
+//! The demoscene parts: a timeline counted in bars, backdrop and copper bars, transitions, a wavy scroller's layout, a
+//! twist scroller, a ray-marched fractal and ring corridor, a tunnel, a tesseract, and an oscilloscope. Nothing here
+//! needs a font or an asset.
 
 pub mod fractal;
 pub mod fx;
+pub mod rings;
+pub mod scope;
+pub mod tesseract;
+pub mod tunnel;
+pub mod twist;
 
 /// A show cut into scenes, each lasting a whole number of bars, so the picture and the music change together.
 #[derive(Clone, Copy, Debug, PartialEq)]

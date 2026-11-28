@@ -8,13 +8,14 @@
 //! | [`math`], [`color`], [`raster`], [`scene`] | The engine: vectors, a model transform, a camera, flat-shaded boxes painted far to near, a [`Surface`] trait to draw on |
 //! | [`cardputer`] | The unit itself, laid out after the maker's renders (top, right end, ports edge, back and front edges) |
 //! | [`props`] | A USB drive and a monitor |
-//! | [`demo`] | A [`Timeline`](demo::Timeline) counted in bars, the backdrop (stars and grid floor), copper bars, the layout of a wavy scroller, a ray-marched Menger sponge |
-//! | [`keyframes`], [`story`] | A key-framed path to glide along, and a typewriter story with timed lines |
+//! | [`demo`] | A [`Timeline`](demo::Timeline) counted in bars, the backdrop (stars and grid floor), copper bars, transitions (fade, wipe, iris, crossfade), the layout of a wavy scroller, a twist scroller, a tunnel, a tesseract, an oscilloscope and a rippling waveform floor, a ray-marched Menger sponge and a ring corridor |
+//! | [`keyframes`], [`story`] | A key-framed path to glide along, a typewriter story, and text cues that fade in and out on a schedule |
 //! | [`chiptune`] | A synthesiser, two original tracks and a player (`pw-cat` or `aplay`) |
 //!
 //! Inspired by [intro-rs](https://github.com/notdanilo/intro-rs) (procedural sound and picture driven by a clock)
 //! and [intrusion](https://github.com/lnqs/intrusion) (a ray-marched fractal coloured by its step count, a key-framed
-//! camera, a story told in a console). No code was taken from them.
+//! camera, a story told in a console), and the scenes of the [Karnage demo](https://github.com/Na1w/karnage-demo)
+//! (tesseract, oscilloscope, twist scroller, ring corridor, staged text, transitions). No code was taken from them.
 //!
 //! ```
 //! use zerostack_cardputer3d::{cardputer::Cardputer, demo::fx::background, v3, Camera, Pixels, Scene, Xf};

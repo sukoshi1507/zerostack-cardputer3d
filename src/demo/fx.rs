@@ -4,6 +4,7 @@
 use crate::color::{hsv, mix, Rgb};
 use crate::raster::{line, Surface};
 
+
 /// The classic backdrop of a demo: a vertical gradient tinted by `hue`, stars flying at the viewer and a perspective
 /// grid floor that scrolls; `kick` (0 to 1, the beat) brightens the grid. Tuned for a 320x170 screen.
 pub fn background<S: Surface>(c: &mut S, t: f32, hue: f32, kick: f32) {
@@ -103,6 +104,63 @@ pub fn wave_glyphs(text: &str, x: i32, y: i32, t: f32, amp: f32, hue0: f32, adva
     (out, cx - x)
 }
 
+// ---- transitions ------------------------------------------------------------------------------------------
+
+/// Fades the whole picture toward `color`: 0 leaves it as it is, 1 is all `color`.
+pub fn fade<S: Surface>(c: &mut S, amount: f32, color: Rgb) {
+    let k = amount.clamp(0.0, 1.0);
+    if k <= 0.0 {
+        return;
+    }
+    for y in 0..c.height() {
+        for x in 0..c.width() {
+            if let Some(p) = c.get(x, y) {
+                c.set(x, y, mix(p, color, k));
+            }
+        }
+    }
+}
+
+/// Bars of `color` drop from the top, one after the other from left to right: 0 shows the picture, 1 covers it.
+pub fn wipe<S: Surface>(c: &mut S, progress: f32, color: Rgb) {
+    let (w, h) = (c.width(), c.height());
+    let bar = 16;
+    let bars = (w + bar - 1) / bar;
+    let p = progress.clamp(0.0, 1.0);
+    for b in 0..bars {
+        // Bar b starts late by its place in the row; every bar is done when progress reaches 1.
+        let local = ((p * 1.6 - b as f32 / bars as f32 * 0.6) / 1.0).clamp(0.0, 1.0);
+        c.fill_rect(b * bar, 0, bar, (h as f32 * local) as i32, color);
+    }
+}
+
+/// A circle closes on the centre: 0 shows the picture, 1 covers it with `color`.
+pub fn iris<S: Surface>(c: &mut S, progress: f32, color: Rgb) {
+    let (w, h) = (c.width(), c.height());
+    let reach = ((w * w + h * h) as f32).sqrt() / 2.0;
+    let radius = reach * (1.0 - progress.clamp(0.0, 1.0));
+    let (cx, cy) = (w as f32 / 2.0, h as f32 / 2.0);
+    for y in 0..h {
+        for x in 0..w {
+            let (dx, dy) = (x as f32 - cx, y as f32 - cy);
+            if dx * dx + dy * dy > radius * radius {
+                c.set(x, y, color);
+            }
+        }
+    }
+}
+
+/// `a` turns into `b`: 0 is all `a`, 1 is all `b`. All three surfaces have the same size.
+pub fn crossfade<S: Surface, A: Surface, B: Surface>(dst: &mut S, a: &A, b: &B, k: f32) {
+    let k = k.clamp(0.0, 1.0);
+    for y in 0..dst.height() {
+        for x in 0..dst.width() {
+            let (pa, pb) = (a.get(x, y).unwrap_or(0), b.get(x, y).unwrap_or(0));
+            dst.set(x, y, mix(pa, pb, k));
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -145,5 +203,43 @@ mod tests {
         assert_eq!(c.get(24, 14), Some(0x3d9bff));
         assert!(c.get(12, 9).unwrap() < 0xffffff, "the inside is darkened");
         assert_eq!(c.get(30, 20), Some(0xffffff), "outside is untouched");
+    }
+
+    #[test]
+    fn transitions_go_from_the_picture_to_the_colour() {
+        let base = || Pixels::new(64, 40, 0x336699);
+        let mut f = base();
+        fade(&mut f, 0.0, 0xff0000);
+        assert_eq!(f.px, base().px, "0 changes nothing");
+        fade(&mut f, 1.0, 0xff0000);
+        assert!(f.px.iter().all(|p| *p == 0xff0000), "1 is all the colour");
+
+        let (mut w0, mut w1) = (base(), base());
+        wipe(&mut w0, 0.0, 0x000000);
+        wipe(&mut w1, 1.0, 0x000000);
+        assert_eq!(w0.px, base().px);
+        assert!(w1.px.iter().all(|p| *p == 0), "a finished wipe covers everything");
+        let mut mid = base();
+        wipe(&mut mid, 0.5, 0x000000);
+        let covered = mid.px.iter().filter(|p| **p == 0).count();
+        assert!(covered > 100 && covered < 64 * 40 - 100, "halfway covers part of it");
+
+        let (mut i0, mut i1) = (base(), base());
+        iris(&mut i0, 0.0, 0x000000);
+        iris(&mut i1, 1.0, 0x000000);
+        assert_eq!(i0.px, base().px, "an open iris shows everything");
+        assert!(i1.px.iter().filter(|p| **p != 0).count() < 8, "a closed iris leaves at most the centre");
+    }
+
+    #[test]
+    fn a_crossfade_blends_two_pictures() {
+        let (a, b) = (Pixels::new(8, 8, 0x000000), Pixels::new(8, 8, 0xffffff));
+        let mut d = Pixels::new(8, 8, 7);
+        crossfade(&mut d, &a, &b, 0.0);
+        assert!(d.px.iter().all(|p| *p == 0));
+        crossfade(&mut d, &a, &b, 1.0);
+        assert!(d.px.iter().all(|p| *p == 0xffffff));
+        crossfade(&mut d, &a, &b, 0.5);
+        assert_eq!(d.get(3, 3), Some(0x7f7f7f));
     }
 }
