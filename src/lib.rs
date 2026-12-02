@@ -8,9 +8,11 @@
 //! | [`math`], [`color`], [`raster`], [`scene`] | The engine: vectors, a model transform, a camera, flat-shaded boxes painted far to near, a [`Surface`] trait to draw on |
 //! | [`cardputer`] | The unit itself, laid out after the maker's renders (top, right end, ports edge, back and front edges) |
 //! | [`props`] | A USB drive and a monitor |
-//! | [`demo`] | A [`Timeline`](demo::Timeline) counted in bars, the backdrop (stars and grid floor), copper bars, transitions (fade, wipe, iris, crossfade), the layout of a wavy scroller, a twist scroller, a tunnel, a tesseract, an oscilloscope and a rippling waveform floor, a ray-marched Menger sponge and a ring corridor |
+//! | [`demo`] | A [`Timeline`](demo::Timeline) counted in bars, the backdrop (stars and grid floor), copper bars, transitions (fade, wipe, iris, crossfade), the layout of a wavy scroller, a twist scroller, a tunnel, a starfield, bouncing cubes, a tesseract, an oscilloscope and a rippling waveform floor, a ray-marched Menger sponge and a ring corridor |
 //! | [`keyframes`], [`story`] | A key-framed path to glide along, a typewriter story, and text cues that fade in and out on a schedule |
-//! | [`chiptune`] | A synthesiser, two original tracks and a player (`pw-cat` or `aplay`) |
+//! | [`chiptune`] | A synthesiser and two original tracks |
+//! | [`synth`], [`player`] | Voices to write your own tune (pulse, triangle bass, drums, echo, mixdown) and a looping PCM player (`pw-cat` or `aplay`) |
+//! | [`rgb565`], [`text`] | An RGB565 buffer as a [`Surface`]; clipping a text to a width in pixels |
 //!
 //! Inspired by [intro-rs](https://github.com/notdanilo/intro-rs) (procedural sound and picture driven by a clock)
 //! and [intrusion](https://github.com/lnqs/intrusion) (a ray-marched fractal coloured by its step count, a key-framed
@@ -34,10 +36,14 @@ pub mod color;
 pub mod demo;
 pub mod keyframes;
 pub mod math;
+pub mod player;
 pub mod props;
 pub mod raster;
+pub mod rgb565;
 pub mod scene;
 pub mod story;
+pub mod synth;
+pub mod text;
 
 pub use color::{hsv, mix, shade, smooth, Rgb};
 pub use math::{v3, Camera, Xf, V3};

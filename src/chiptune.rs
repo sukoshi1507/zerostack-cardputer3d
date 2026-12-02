@@ -6,13 +6,10 @@
 //! Everything is synthesised (no sample, no file) as mono 16-bit at 22 050 Hz and sent to `pw-cat` (PipeWire) or
 //! `aplay`; without a player or a sound card it is simply silent.
 
-use std::io::Write;
-use std::process::{Child, Command, Stdio};
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Arc;
-
 use std::f32::consts::TAU;
 use std::sync::OnceLock;
+
+use crate::player::Player;
 
 pub const RATE: u32 = 22_050;
 
@@ -367,48 +364,15 @@ pub fn wav(samples: &[i16]) -> Vec<u8> {
 
 /// The loop playing through a player process until dropped.
 pub struct Music {
-    child: Child,
-    stop: Arc<AtomicBool>,
+    _player: Player,
 }
 
 impl Music {
-    /// None when no player can be started: the app stays silent. PipeWire (`pw-cat`) is tried first, since that is
-    /// what routes the sound on the OS image (speaker, Bluetooth headphones); `aplay` is the fallback.
+    /// None when no player can be started: the app stays silent. Starts `offset_secs` into the loop (the demo jumps
+    /// between scenes), then loops from the top. See [`crate::player::Player`].
     pub fn start(track: Track, offset_secs: f32) -> Option<Music> {
-        let rate = RATE.to_string();
-        let players: [(&str, Vec<&str>); 2] = [
-            ("pw-cat", vec!["--playback", "--raw", "--rate", &rate, "--channels", "1", "--format", "s16", "-"]),
-            ("aplay", vec!["-q", "-t", "raw", "-f", "S16_LE", "-r", &rate, "-c", "1", "-D", "default"]),
-        ];
-        let mut child = players.iter().find_map(|(cmd, args)| {
-            Command::new(cmd).args(args).stdin(Stdio::piped()).stdout(Stdio::null()).stderr(Stdio::null()).spawn().ok()
-        })?;
-        let mut stdin = child.stdin.take()?;
-        let stop = Arc::new(AtomicBool::new(false));
-        let flag = stop.clone();
-        std::thread::spawn(move || {
-            let samples = pcm(track);
-            let bytes: Vec<u8> = samples.iter().flat_map(|s| s.to_le_bytes()).collect();
-            // Start `offset_secs` into the loop (the demo jumps between scenes), then loop from the top. The player
-            // runs in real time, so the pipe paces this loop; a killed player ends it with a write error.
-            let first = (((offset_secs.max(0.0) * RATE as f32) as usize) % samples.len()) * 2;
-            let mut chunk = &bytes[first..];
-            while !flag.load(Ordering::Relaxed) {
-                if stdin.write_all(chunk).is_err() {
-                    break;
-                }
-                chunk = &bytes;
-            }
-        });
-        Some(Music { child, stop })
-    }
-}
-
-impl Drop for Music {
-    fn drop(&mut self) {
-        self.stop.store(true, Ordering::Relaxed);
-        let _ = self.child.kill();
-        let _ = self.child.wait();
+        let player = Player::lazy(move || pcm(track), RATE, offset_secs);
+        player.audible().then_some(Music { _player: player })
     }
 }
 

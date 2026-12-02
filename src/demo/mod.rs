@@ -3,10 +3,12 @@
 //! twist scroller, a ray-marched fractal and ring corridor, a tunnel, a tesseract, and an oscilloscope. Nothing here
 //! needs a font or an asset.
 
+pub mod bounce;
 pub mod fractal;
 pub mod fx;
 pub mod rings;
 pub mod scope;
+pub mod starfield;
 pub mod tesseract;
 pub mod tunnel;
 pub mod twist;

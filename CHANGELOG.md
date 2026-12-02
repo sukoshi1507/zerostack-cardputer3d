@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+- Extracted from Zerokiwix: `demo::starfield` and `demo::bounce` (bouncing cubes on a floor), `synth` (voices to write
+  your own tune, echo, mixdown), `player` (loops any PCM), `rgb565` (an RGB565 buffer as a `Surface`) and `text::clip`.
+- `chiptune::Music` now plays through `player`; its interface and the two tracks are unchanged.
+
 ## 0.2.0
 - New scenes, all font-free and on the same clock: `demo::tesseract` (a 4D hypercube), `demo::scope` (an oscilloscope on
   the real waveform of a track, and a floor of lines that ripple with it), `demo::twist` (a twist scroller), `demo::tunnel`

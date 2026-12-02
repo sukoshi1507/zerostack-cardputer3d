@@ -15,7 +15,9 @@ frame costs about a millisecond on the CardputerZero's CM0.
 | `props` | A USB drive and a monitor |
 | `demo` | A `Timeline` counted in bars (picture and music change together), the backdrop (stars and a grid floor), copper bars, transitions, the layout of a wavy scroller, and the scenes below |
 | `keyframes`, `story` | A key-framed path to glide along, a story that types itself out, and text cues that fade in and out on a schedule |
-| `chiptune` | A synthesiser, two original tracks (an 8-bar loop and a 32-bar demo track) and a player (`pw-cat` or `aplay`) |
+| `chiptune` | A synthesiser and two original tracks (an 8-bar loop and a 32-bar demo track) |
+| `synth`, `player` | Voices to write your own tune (pulse, 16-step triangle bass, drums, echo, mixdown) and a looping PCM player (`pw-cat` or `aplay`) |
+| `rgb565`, `text` | An RGB565 buffer (framebuffer, canvas) as a `Surface`; clipping a text to a width in pixels |
 
 ```rust
 use zerostack_cardputer3d::{cardputer::Cardputer, demo::fx::background, v3, Camera, Pixels, Scene, Xf};
@@ -54,13 +56,18 @@ the costs.
 Every effect takes the clock `t`, so it is easy to put them on a `Timeline` and cut between them on the bars, with the
 chiptune playing along.
 
+**Starfield** (`demo::starfield`: stars coming at you, the near ones streaking) and **bouncing cubes**
+(`demo::bounce`: cubes that bounce once per beat on a gridded floor, squashing on contact, with their shadows) take
+their colours from the caller.
+
 ## Using it from another project
 
     [dependencies]
-    zerostack-cardputer3d = { git = "https://github.com/sukoshi1507/zerostack-cardputer3d", tag = "v0.2.0" }
+    zerostack-cardputer3d = { git = "https://github.com/sukoshi1507/zerostack-cardputer3d", tag = "v0.3.0" }
 
 Use a git dependency (pinned by tag) rather than a path outside your repository, so that others can clone and build.
-It cross-compiles statically for the device (`aarch64-unknown-linux-gnu`) like the other ZeroStack apps.
+It cross-compiles statically for the device (`aarch64-unknown-linux-gnu`) like the other ZeroStack apps. A dynamically linked build made with a newer glibc than the device's may fail to start
+because of `atan2f` (used by the tunnel): link statically, or define `atan2f` yourself.
 
 ## Keeping the picture stable
 

@@ -1,6 +1,6 @@
 [package]
 name = "zerostack-cardputer3d"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2021"
 license = "MIT"
 description = "A tiny software 3D engine, a model of the M5Stack CardputerZero and reusable demoscene / 4k-intro parts (no dependencies)"
